@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Document</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+    <style>
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+        }
+
+        #app {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .main-content {    
+            flex: 1;
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+
+<div id="app">
+
+    <app-header></app-header>
+
+    <div class="container mt-5 main-content">
+
+        <h2 class="text-center mb-4">Sản Phẩm Điện Thoại</h2>
+
+        <div class="input-group mb-4">
+            <input type="text" class="form-control"
+                   placeholder="Nhập tên điện thoại cần tìm"
+                   v-model="keyword">
+            <button class="btn btn-primary" @click="searchProduct">
+                Tìm kiếm
+            </button>
+        </div>
+
+        <div class="row">
+            <div class="col-md-4 mb-4" v-for="product in products" :key="product.id">
+                <div class="card shadow">
+                    <img :src="'images/' + product.image" class="card-img-top" height="250">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ product.name }}</h5>
+                        <p class="text-danger fw-bold">
+                            {{ product.price }} VND
+                        </p>
+                        <p>{{ product.description }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <app-footer></app-footer>
+    
+</div>
+
+<script src="header.js"></script>
+<script src="footer.js"></script>
+
+<script>
+const { createApp } = Vue;
+
+createApp({
+
+    components: {
+        'app-header': HeaderComponent,
+        'app-footer': FooterComponent
+    },
+
+    data() {
+        return {
+            keyword: "",
+            products: []
+        }
+    },
+
+    methods: {
+        searchProduct() {
+            axios.get("search.php?keyword=" + this.keyword)
+                .then(response => {
+                    this.products = response.data;
+                })
+                .catch(error => {
+                    console.log(error);
+                });
+        }
+    }
+
+}).mount("#app");
+</script>
+
+</body>
+</html>
